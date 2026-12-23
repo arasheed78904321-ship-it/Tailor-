@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AL-RASHEED Gahak Register</title>
+<meta name="claude:search" content="Tailor shop customer register. Add customers with payment, tax, dates, farmaish and check boxes. Saves on the phone and in the cloud. A darzi order ledger.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Oswald:wght@600&display=swap">
+<style>
+/* Layout: ledger header, entry form, totals, wide register that scrolls sideways */
+:root{--bg:#f3f5f4;--panel:#fff;--fg:#17211f;--mute:#56645f;--line:#c9d2ce;--accent:#0f5c50;--on:#fff;--warn:#a23b1e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111716;--panel:#19211f;--fg:#e8eeec;--mute:#9fafa9;--line:#33403c;--accent:#6fc7b4;--on:#0b1d19;--warn:#f08a6c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111716;--panel:#19211f;--fg:#e8eeec;--mute:#9fafa9;--line:#33403c;--accent:#6fc7b4;--on:#0b1d19;--warn:#f08a6c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:26px;letter-spacing:1px}
+.sub,.status{color:var(--mute);margin:0}
+.status{font-weight:600;color:var(--accent)}.status.bad{color:var(--warn)}
+form,.scroll{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+form{padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);min-width:0}
+input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px;min-width:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.wide{grid-column:1/-1}.checks{display:flex;gap:20px;flex-wrap:wrap}.checks label{flex-direction:row;align-items:center;color:var(--fg);font-size:15px}
+button{font:inherit;font-weight:600;background:var(--accent);color:var(--on);border:1px solid var(--accent);border-radius:4px;padding:9px 16px;cursor:pointer}
+button.plain{background:transparent;color:var(--accent)}button.del{background:transparent;color:var(--warn);border-color:var(--warn)}
+td button{padding:4px 10px;margin-right:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.totals{display:flex;flex-wrap:wrap;gap:6px 24px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;white-space:nowrap}
+th{font-size:13px}td.n{text-align:right}
+.pad{box-sizing:border-box;direction:rtl;background:#fff;color:#111;color-scheme:light;width:100%;max-width:559px;margin:auto;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:18px 14px;font:14px/2.1 'Noto Nastaliq Urdu',serif;grid-template-columns:none}
+.head{text-align:center;border-bottom:3px double #111;padding-bottom:6px}
+.head h1{font:600 34px/1.2 Oswald,sans-serif;letter-spacing:3px;direction:ltr}
+.row{display:flex;gap:10px}
+.pad label{flex-direction:row;align-items:center;gap:6px;color:#111;font-size:14px;white-space:nowrap}
+.pad input{background:transparent;color:#111;border:0;border-bottom:1px solid #555;border-radius:0;padding:0 4px;height:34px;width:100%;flex:1;font:16px/1.6 system-ui,'Noto Nastaliq Urdu',sans-serif}
+.pad input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#111}
+.pad input[readonly]{color:#444}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.naap{border:1px solid #111;min-width:0}
+.naap b{display:block;background:#111;color:#fff;text-align:center}
+.pad .naap label{padding:0 8px;border-bottom:1px solid #999}
+.pad .naap label:last-child{border:0}
+.pad .naap input{border:0;text-align:center}
+.naap span{min-width:44px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:2px 8px}
+.money{border:2px solid #111;display:flex;flex-direction:column}
+.pad .money label{justify-content:space-between;padding:2px 10px;border-bottom:1px solid #111}
+.pad .money label:last-child{border:0}
+.pad .money input{border:0;text-align:left;direction:ltr;max-width:60%}
+.pad .money .big{font-size:19px;font-weight:700}
+.pad .money .big input{font-size:24px;font-weight:700;height:46px}
+.pad .money .due{background:#111;color:#fff}
+.pad .money .due input{color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;max-width:559px;width:100%;margin:auto}
+.tools label{flex-direction:row;align-items:center;color:var(--fg)}
+.bar{display:flex;gap:8px;align-items:flex-end;padding:12px;grid-template-columns:none}.bar label{flex:1}
+dialog{box-sizing:border-box;width:min(480px,calc(100% - 32px));max-height:80vh;overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+#close,#hclose{width:100%}
+#hpanel{width:min(1000px,calc(100% - 24px))}
+#hpanel[open]{display:flex;flex-direction:column;gap:12px}
+#hpanel .scroll{flex:none}
+.view{display:flex;flex-direction:column;gap:16px}
+#tf{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+h2{margin:0;font-size:22px}
+#open{font-size:18px;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:8px;overflow-wrap:anywhere}
+.card b{display:block;font-size:18px;color:var(--warn)}.card b.ok{color:var(--accent)}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>#gf{margin-top:8px}summary{cursor:pointer;font-weight:600}</style>
+</head>
+<body>
+<main>
+<p id="status" class="status" role="status">Load ho raha hai…</p>
+<div id="home" class="view">
+<form id="f" class="pad" lang="ur"><div class="head"><h1>AL-RASHEED</h1><b>الرشید ٹیلرز — مردانہ سلائی</b><div>پتہ: استا محمد &nbsp; فون: <span dir="ltr">0345-3668538</span></div></div><div class="row"><label style="flex:1;min-width:0">ٹوکن نمبر<input id="parchi" type="number" inputmode="numeric" min="1"></label></div><div class="row"><label style="flex:1;min-width:0">بکنگ تاریخ<input id="bdate" type="date"></label></div><div class="row"><label style="flex:1;min-width:0">واپسی تاریخ<input id="ddate" type="date"></label></div><div class="row"><label style="flex:3;min-width:0">نام<input id="naam" required></label></div><div class="row"><label style="flex:1;min-width:0">موبائل<input id="mobile" type="tel" inputmode="numeric"></label></div><div class="col2"><div class="naap"><b>قمیض کا ناپ</b><label><span>لمبائی</span><input id="q0" inputmode="decimal" aria-label="قمیض کا ناپ لمبائی"></label><label><span>بازو</span><input id="q1" inputmode="decimal" aria-label="قمیض کا ناپ بازو"></label><label><span>تیرا</span><input id="q2" inputmode="decimal" aria-label="قمیض کا ناپ تیرا"></label><label><span>گلا</span><input id="q3" inputmode="decimal" aria-label="قمیض کا ناپ گلا"></label><label><span>چھاتی</span><input id="q4" inputmode="decimal" aria-label="قمیض کا ناپ چھاتی"></label><label><span>کمر</span><input id="q5" inputmode="decimal" aria-label="قمیض کا ناپ کمر"></label><label><span>گھیرا</span><input id="q6" inputmode="decimal" aria-label="قمیض کا ناپ گھیرا"></label></div><div class="naap"><b>شلوار کا ناپ</b><label><span>لمبائی</span><input id="s0" inputmode="decimal" aria-label="شلوار کا ناپ لمبائی"></label><label><span>پانچہ</span><input id="s1" inputmode="decimal" aria-label="شلوار کا ناپ پانچہ"></label><label><span>آسن</span><input id="s2" inputmode="decimal" aria-label="شلوار کا ناپ آسن"></label><label><span>گھیر</span><input id="s3" inputmode="decimal" aria-label="شلوار کا ناپ گھیر"></label><label><span></span><input id="s4" inputmode="decimal" aria-label="شلوار کا ناپ 5"></label><label><span></span><input id="s5" inputmode="decimal" aria-label="شلوار کا ناپ 6"></label><label><span></span><input id="s6" inputmode="decimal" aria-label="شلوار کا ناپ 7"></label></div></div><div><b>فرمائش (نشان لگائیں):</b><div class="opts"><label><input type="checkbox" class="opt" value="کالر">کالر</label><label><input type="checkbox" class="opt" value="بین">بین</label><label><input type="checkbox" class="opt" value="کف">کف</label><label><input type="checkbox" class="opt" value="گول بازو">گول بازو</label><label><input type="checkbox" class="opt" value="سامنے جیب">سامنے جیب</label><label><input type="checkbox" class="opt" value="سائیڈ جیب">سائیڈ جیب</label><label><input type="checkbox" class="opt" value="شلوار جیب">شلوار جیب</label><label><input type="checkbox" class="opt" value="گول دامن">گول دامن</label><label><input type="checkbox" class="opt" value="چورس دامن">چورس دامن</label><label><input type="checkbox" class="opt" value="سادہ سلائی">سادہ سلائی</label><label><input type="checkbox" class="opt" value="ڈبل سلائی">ڈبل سلائی</label><label><input type="checkbox" class="opt" value="فینسی بٹن">فینسی بٹن</label></div><div class="row"><label style="flex:1;min-width:0">پٹی<input id="patti"></label></div><div class="row"><label style="flex:1;min-width:0">بازو<input id="bazu"></label></div><div class="row"><label style="flex:1;min-width:0">مزید<input id="farm" ></label></div></div><div class="money"><label class="">سوٹ تعداد<input id="suit" type="number" inputmode="numeric" min="0" step="1" value="1"></label><label class="">سلائی ریٹ<input id="rate" type="number" inputmode="numeric" min="0" step="1" ></label><label class="">ٹیکس %<input id="taxp" type="number" inputmode="numeric" min="0" step="1" value="0"></label><label class="big">کل رقم<input id="rakam" type="number" inputmode="numeric" min="0" step="1" required></label><label class="big">ٹیکس سمیت ٹوٹل<input id="total" readonly></label><label class="big">ایڈوانس<input id="adv" type="number" inputmode="numeric" min="0" step="1" ></label><label class="big due">بقایا<input id="baqi" readonly></label></div></form>
+<div class="tools"><label><input id="tayyar" form="f" type="checkbox">Suit tayyar</label><label><input id="ada" form="f" type="checkbox">Payment poori</label><label><input id="legaya" form="f" type="checkbox">Le gaya</label><button id="save" type="submit" form="f">Save karein</button><button type="button" class="plain" id="cancel">Naya / Cancel</button></div>
+<form id="hf" class="bar"><label>Talash (naam, mobile ya token number)<input id="q" type="search" enterkeyhint="search"></label><button type="submit">Talash</button></form>
+<dialog id="hpanel" aria-label="Gahak ki detail"><div class="totals" id="totals"></div>
+<div class="scroll"><table>
+<thead><tr><th>Tayyar</th><th>Ada</th><th>Le gaya</th><th>Token</th><th>Naam</th><th>Mobile</th><th>Suit</th><th>Rakam</th><th>Tax</th><th>Total</th><th>Advance</th><th>Baqaya</th><th>Booking</th><th>Wapsi</th><th>Farmaish</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div><button type="button" class="plain" id="hclose">Cancel</button></dialog>
+<button type="button" id="open">تیار جوڑے — Tayyar jode ›</button>
+</div>
+<div id="ready" class="view" hidden>
+<div><button type="button" class="plain" id="back">‹ Wapas pad par</button></div>
+<h2>تیار جوڑے — Tayyar jode</h2>
+<form id="tf">
+<label>Token number<input id="t_no" type="number" inputmode="numeric" min="1"></label>
+<label>Gahak ka naam<input id="t_naam" required></label>
+<label>Mobile number<input id="t_mobile" type="tel" inputmode="numeric"></label>
+<label>Jodon ki tadaad<input id="t_suit" type="number" inputmode="numeric" min="1" required></label>
+<label>Tayyar jode<input id="t_ready" type="number" inputmode="numeric" min="0" required></label>
+<label>Rakam (Rs)<input id="t_rakam" type="number" inputmode="numeric" min="0"></label>
+<label>Tayyari tarikh<input id="t_date" type="date" required></label>
+<div class="wide checks"><label><input id="t_ada" type="checkbox">Payment poori</label><label><input id="t_lg" type="checkbox">Le gaya</label><button type="submit">Save karein</button></div>
+</form>
+<p id="t_msg" role="status"></p>
+<form id="sf" class="bar"><label>Joda talash karein (token, naam ya mobile)<input id="t_q" type="search" enterkeyhint="search"></label><button type="submit">Talash</button></form>
+<dialog id="panel" aria-label="Talash ka nateeja"><div id="t_res"></div><button type="button" class="plain" id="close">Cancel</button></dialog>
+</div>
+<details id="ghbox"><summary>GitHub save ki settings</summary>
+<form id="gf">
+<label>Repository (username/repo)<input id="g_repo" autocomplete="off" autocapitalize="off" placeholder="username/al-rasheed-data" required></label>
+<label>Access token<input id="g_token" type="password" autocomplete="off" required></label>
+<div class="wide checks"><button type="submit">Jodein aur save karein</button><button type="button" class="del" id="g_off">Token hatayein</button></div>
+</form></details>
+<p id="g_status" class="status" role="status"></p>
+</main>
+<script>
+(function(){
+var KEY='alrasheed-gahak-v1', $=function(id){return document.getElementById(id)};
+var data={}, col=null, editing=null, asking=null, storeOk=true, cloudFail=false, pending={}, inflight={};
+try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){storeOk=false}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(data));storeOk=true}catch(e){storeOk=false}}
+function status(){
+  var n=Object.keys(pending).length, s=$('status'), t;
+  if(!col) t=storeOk?'Data is phone/browser mein save ho raha hai':'Data save nahi ho sakta';
+  else if(cloudFail) t='Cloud mein save nahi hua'+(storeOk?', phone mein mehfooz hai':'');
+  else if(n) t='Cloud mein bheja ja raha hai… ('+n+')';
+  else t=storeOk?'Phone aur cloud dono mein save':'Sirf cloud mein save';
+  s.textContent=t; s.className='status'+((cloudFail||!storeOk)?' bad':'');
+}
+function push(id){
+  if(!col||!data[id]) return;
+  pending[id]=1; status();
+  if(inflight[id]) return;
+  inflight[id]=1; var sent=data[id];
+  col.doc(id).set(sent).then(function(){
+    delete inflight[id]; cloudFail=false;
+    if(data[id]!==sent) push(id); else delete pending[id];
+    status();
+  },function(){delete inflight[id]; cloudFail=true; status()});
+}
+function put(rec){rec.u=Date.now(); data[rec.id]=rec; saveLocal(); push(rec.id); render(); ghLater()}
+function calc(r){var tax=Math.round(r.rakam*r.taxp/100), total=r.rakam+tax; return {tax:tax,total:total,baqi:r.ada?0:total-r.adv}}
+function cell(tr,text,num){var td=document.createElement('td');td.textContent=text;if(num)td.className='n';tr.appendChild(td);return td}
+function box(tr,r,key,label){var td=cell(tr,''),c=document.createElement('input');c.type='checkbox';c.checked=!!r[key];c.setAttribute('aria-label',label+' '+r.naam);c.onchange=function(){var x=Object.assign({},data[r.id]);x[key]=c.checked;if(key==='tayyar'){x.tready=c.checked?Number(x.suit)||0:0}put(x)};td.appendChild(c)}
+function btn(td,label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;td.appendChild(b)}
+function render(){
+  var q=$('q').value.trim().toLowerCase(), body=$('rows'), sum={n:0,total:0,tax:0,baqi:0};
+  body.textContent='';
+  Object.keys(data).map(function(k){return data[k]}).filter(function(r){return !r.del&&(!q||(r.naam+' '+r.mobile).toLowerCase().indexOf(q)>-1||String(r.parchi)===q)})
+  .sort(function(a,b){return b.created-a.created}).forEach(function(r){
+    var c=calc(r), tr=document.createElement('tr'); sum.n++; sum.total+=c.total; sum.tax+=c.tax; sum.baqi+=c.baqi;
+    box(tr,r,'tayyar','Tayyar'); box(tr,r,'ada','Payment poori'); box(tr,r,'legaya','Le gaya');
+    cell(tr,r.parchi||''); cell(tr,r.naam); cell(tr,r.mobile); cell(tr,r.suit,1); cell(tr,r.rakam,1); cell(tr,c.tax,1); cell(tr,c.total,1); cell(tr,r.adv,1); cell(tr,c.baqi,1); cell(tr,r.bdate); cell(tr,r.ddate); cell(tr,[r.patti&&'Patti: '+r.patti,r.bazu&&'Bazu: '+r.bazu,r.farm].filter(Boolean).join(', '));
+    var td=cell(tr,'');
+    btn(td,'Edit','plain',function(){edit(r.id)});
+    btn(td,asking===r.id?'Pakka delete?':'Delete','del',function(){
+      if(asking===r.id){asking=null;if(editing===r.id)reset();put({id:r.id,del:true})}else{asking=r.id;render()}
+    });
+    body.appendChild(tr);
+  });
+  if(!sum.n){var tr=document.createElement('tr');cell(tr,q?'Koi gahak nahi mila':'Abhi koi record nahi. Upar pehla gahak save karein.').colSpan=16;body.appendChild(tr)}
+  $('totals').textContent='Gahak: '+sum.n+'  ·  Total: Rs '+sum.total+'  ·  Tax: Rs '+sum.tax+'  ·  Baqaya: Rs '+sum.baqi;
+  $('totals').style.whiteSpace='pre-wrap';
+  find();
+}
+var F=['parchi','naam','mobile','suit','rate','rakam','taxp','adv','bdate','ddate','patti','bazu','farm'];
+var N=[];['q','s'].forEach(function(p){for(var i=0;i<7;i++)N.push(p+i)});
+var opts=Array.prototype.slice.call(document.querySelectorAll('.opt'));
+function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function nextNo(){return Object.keys(data).reduce(function(m,k){return Math.max(m,Number(data[k].parchi)||0)},0)+1}
+function slip(){
+  var t=Number($('rakam').value)||0, total=t+Math.round(t*(Number($('taxp').value)||0)/100);
+  var baqi=$('ada').checked?0:total-(Number($('adv').value)||0);
+  $('baqi').value=baqi; $('total').value=total;
+}
+function reset(){editing=null;$('f').reset();$('parchi').value=nextNo();$('bdate').value=today();$('save').textContent='Save karein';slip()}
+function edit(id){
+  if($('hpanel').open)$('hpanel').close();
+  var r=data[id];editing=id;$('f').reset();
+  F.forEach(function(k){$(k).value=r[k]===undefined?'':r[k]});
+  N.forEach(function(k){$(k).value=(r.n&&r.n[k])||''});
+  opts.forEach(function(o){o.checked=(r.opts||[]).indexOf(o.value)>-1});
+  $('tayyar').checked=r.tayyar;$('ada').checked=r.ada;$('legaya').checked=!!r.legaya;$('save').textContent='Tabdeeli save karein';slip();$('f').scrollIntoView();
+}
+$('f').onsubmit=function(e){
+  e.preventDefault();
+  var id=editing||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));
+  var r=Object.assign({},editing?data[id]:{},{id:id,created:editing?data[id].created:Date.now(),tayyar:$('tayyar').checked,ada:$('ada').checked,legaya:$('legaya').checked,n:{}});
+  F.forEach(function(k){r[k]=$(k).value.trim()});
+  N.forEach(function(k){r.n[k]=$(k).value.trim()});
+  r.opts=opts.filter(function(o){return o.checked}).map(function(o){return o.value});
+  ['parchi','suit','rate','rakam','taxp','adv'].forEach(function(k){r[k]=Number(r[k])||0});
+  put(r);reset();
+};
+function onType(e){
+  if((e.target.id==='suit'||e.target.id==='rate')&&$('suit').value&&$('rate').value)$('rakam').value=Math.round($('suit').value*$('rate').value);
+  slip();
+}
+$('f').addEventListener('input',onType);
+['taxp','ada'].forEach(function(k){$(k).addEventListener('input',onType)});
+$('cancel').onclick=reset; $('hf').onsubmit=function(e){
+  e.preventDefault();
+  if(!$('q').value.trim()){$('q').focus();return}
+  asking=null;render();$('hpanel').showModal();
+};
+$('hclose').onclick=function(){$('hpanel').close()};
+function live(){return Object.keys(data).map(function(k){return data[k]}).filter(function(r){return !r.del})}
+function byNo(n){return live().filter(function(r){return n&&Number(r.parchi)===Number(n)})[0]}
+function el(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function find(){
+  if(!$('panel').open) return;
+  var q=$('t_q').value.trim().toLowerCase(), out=$('t_res'); out.textContent='';
+  var list=live().filter(function(r){return String(r.parchi)===q||(r.naam+' '+r.mobile).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return b.created-a.created});
+  if(!list.length){out.appendChild(el('div','Yeh joda record mein maujood nahi.','card'));return}
+  list.forEach(function(r){
+    var ok=r.tayyar, part=!ok&&r.tready>0, c=el('div','','card');
+    c.appendChild(el('b',ok?'✓ Tayyar hai':part?r.tready+' / '+r.suit+' jode tayyar':'✗ Abhi tayyar nahi',ok?'ok':''));
+    c.appendChild(el('div','Payment: '+(r.ada?'ada ✓':'baqi')+' · Le gaya: '+(r.legaya?'haan ✓':'nahi')));
+    c.appendChild(el('div','Token '+r.parchi+' · '+r.naam+' · '+(r.mobile||'-')));
+    c.appendChild(el('div','Jode: '+r.suit+' · Rakam: Rs '+(r.rakam||0)+(r.tdate?' · Tayyari: '+r.tdate:'')));
+    var b=el('button','Detail bharein','plain');b.type='button';b.onclick=function(){$('t_no').value=r.parchi;fill();$('panel').close();$('tf').scrollIntoView()};c.appendChild(b);
+    out.appendChild(c);
+  });
+}
+function fill(){
+  var r=byNo($('t_no').value); if(!r) return;
+  $('t_naam').value=r.naam;$('t_mobile').value=r.mobile;$('t_suit').value=r.suit;$('t_rakam').value=r.rakam;
+  $('t_ready').value=r.tayyar?r.suit:(r.tready||0);$('t_date').value=r.tdate||today();$('t_ada').checked=!!r.ada;$('t_lg').checked=!!r.legaya;
+}
+$('t_no').oninput=function(){fill();$('t_msg').textContent=''};
+$('sf').onsubmit=function(e){
+  e.preventDefault();
+  if(!$('t_q').value.trim()){$('t_q').focus();return}
+  $('panel').showModal();find();
+};
+$('close').onclick=function(){$('panel').close()};
+$('tf').onsubmit=function(e){
+  e.preventDefault();
+  var no=Number($('t_no').value)||nextNo(), old=byNo(no);
+  if(old&&old.naam.trim().toLowerCase()!==$('t_naam').value.trim().toLowerCase()){$('t_msg').textContent='Token '+no+' '+old.naam+' ka hai. Token number ya naam check karein.';return}
+  var suit=Number($('t_suit').value)||0, ready=Math.min(Number($('t_ready').value)||0,suit);
+  var r=Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:Date.now(),ada:false,taxp:0,adv:0,n:{},opts:[]},old||{},
+    {parchi:no,naam:$('t_naam').value.trim(),mobile:$('t_mobile').value.trim(),suit:suit,rakam:Number($('t_rakam').value)||0,tready:ready,tdate:$('t_date').value,tayyar:suit>0&&ready===suit,ada:$('t_ada').checked,legaya:$('t_lg').checked});
+  if(editing===r.id) reset();
+  put(r);
+  $('tf').reset();$('t_date').value=today();$('t_msg').textContent='Token '+no+' save ho gaya.';
+  if(!editing&&!$('naam').value){$('parchi').value=nextNo();slip()}
+};
+function route(){if($('hpanel').open)$('hpanel').close();if($('panel').open)$('panel').close();var t=location.hash==='#tayyar';$('home').hidden=t;$('ready').hidden=!t;find();window.scrollTo(0,0)}
+function go(h){try{location.hash=h}catch(e){}$('home').hidden=h==='tayyar';$('ready').hidden=h!=='tayyar';find();window.scrollTo(0,0)}
+$('open').onclick=function(){go('tayyar')};$('back').onclick=function(){go('pad')};
+window.addEventListener('hashchange',route);
+$('t_date').value=today();
+var GK='alrasheed-github', gh=null, ghTimer=null, ghBusy=false, ghAgain=false;
+try{gh=JSON.parse(localStorage.getItem(GK))}catch(e){}
+function ghSay(t,bad){$('g_status').textContent=t;$('g_status').className='status'+(bad?' bad':'')}
+function ghLater(){if(gh){ghSay('GitHub par bhejna baqi hai…');clearTimeout(ghTimer);ghTimer=setTimeout(ghSync,1500)}}
+function enc(t){var b=new TextEncoder().encode(t),x='';for(var i=0;i<b.length;i++)x+=String.fromCharCode(b[i]);return btoa(x)}
+function ghCall(opt,accept){
+  return fetch('https://api.github.com/repos/'+gh.repo+'/contents/data.json',Object.assign({cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:accept||'application/vnd.github+json'}},opt));
+}
+async function ghOnce(){
+  var res=await ghCall(), sha, remote={};
+  if(res.ok){
+    sha=(await res.json()).sha;
+    var raw=await ghCall({},'application/vnd.github.raw+json'); if(!raw.ok) throw raw.status;
+    var text=await raw.text(); if(text.trim()) remote=JSON.parse(text);
+  }else if(res.status!==404) throw res.status;
+  var changed=!sha;
+  Object.keys(remote).forEach(function(k){if(!data[k]||remote[k].u>data[k].u)data[k]=remote[k]});
+  Object.keys(data).forEach(function(k){if(!remote[k]||data[k].u>remote[k].u)changed=true});
+  saveLocal();render();
+  if(!editing&&!$('naam').value){$('parchi').value=nextNo();slip()}
+  if(!changed) return;
+  var body={message:'Gahak data update',content:enc(JSON.stringify(data,null,1))}; if(sha) body.sha=sha;
+  var put_=await ghCall({method:'PUT',body:JSON.stringify(body)}); if(!put_.ok) throw put_.status;
+}
+async function ghSync(){
+  if(!gh) return;
+  if(ghBusy){ghAgain=true;return}
+  ghBusy=true; ghSay('GitHub se jur raha hai…');
+  try{
+    try{await ghOnce()}catch(e){if(e===409||e===422) await ghOnce(); else throw e}
+    ghSay('Phone aur GitHub dono mein save');
+  }catch(e){
+    var why=e===401?'token ghalat ya khatam':(e===403||e===404)?'repository ka naam ya token ki ijazat check karein':'internet check karein';
+    ghSay('GitHub par save nahi hua: '+why+'. Data phone mein mehfooz hai.',true);
+  }
+  ghBusy=false;
+  if(ghAgain){ghAgain=false;ghSync()}
+}
+$('gf').onsubmit=function(e){
+  e.preventDefault();
+  gh={repo:$('g_repo').value.trim(),token:$('g_token').value.trim()};
+  try{localStorage.setItem(GK,JSON.stringify(gh))}catch(x){}
+  ghSync();
+};
+$('g_off').onclick=function(){gh=null;try{localStorage.removeItem(GK)}catch(x){}$('gf').reset();ghSay('GitHub save band hai.')};
+if(gh){$('g_repo').value=gh.repo;$('g_token').value=gh.token}
+window.addEventListener('online',ghSync);
+reset();render();route();ghSync();
+(async function(){
+  var db=null,uid=null;
+  try{db=window.claude&&await window.claude.use('db')}catch(e){}
+  if(!db){status();return}
+  col=db.collection('gahak');
+  col.onSnapshot(function(snap){
+    if(snap.metadata.fromCache) return;
+    var seen={};
+    snap.docs.forEach(function(d){var r=d.data();seen[d.id]=1;if(!data[d.id]||r.u>data[d.id].u)data[d.id]=Object.assign({},r)});
+    saveLocal();
+    Object.keys(data).forEach(function(id){var d=snap.docs.filter(function(x){return x.id===id})[0];if(!seen[id]||data[id].u>d.data().u)push(id)});
+    render();status();
+    if(!editing&&!$('naam').value){$('parchi').value=nextNo();slip()}
+  },function(){cloudFail=true;status()});
+  status();
+})();
+window.addEventListener('online',function(){Object.keys(pending).forEach(push)});
+})();
+</script>
+
+</body>
+</html>
