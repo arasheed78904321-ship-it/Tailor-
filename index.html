@@ -106,6 +106,8 @@ h2{margin:0;font-size:22px}
 <form id="sf" class="bar"><label>Joda talash karein (token, naam ya mobile)<input id="t_q" type="search" enterkeyhint="search"></label><button type="submit">Talash</button></form>
 <dialog id="panel" aria-label="Talash ka nateeja"><div id="t_res"></div><button type="button" class="plain" id="close">Cancel</button></dialog>
 </div>
+<div class="tools"><button type="button" id="bk">Backup download</button><button type="button" class="plain" id="rs">Backup wapas laayein</button><input type="file" id="rsf" accept=".json,application/json" hidden></div>
+<p id="b_status" class="status" role="status"></p>
 <details id="ghbox"><summary>GitHub save ki settings</summary>
 <form id="gf">
 <label>Repository (username/repo)<input id="g_repo" autocomplete="off" autocapitalize="off" placeholder="username/al-rasheed-data" required></label>
@@ -299,6 +301,21 @@ $('gf').onsubmit=function(e){
 $('g_off').onclick=function(){gh=null;try{localStorage.removeItem(GK)}catch(x){}$('gf').reset();ghSay('GitHub save band hai.')};
 if(gh){$('g_repo').value=gh.repo;$('g_token').value=gh.token}
 window.addEventListener('online',ghSync);
+function bsay(t,bad){$('b_status').textContent=t;$('b_status').className='status'+(bad?' bad':'')}
+$('bk').onclick=function(){
+  var a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.href=u;a.download='al-rasheed-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},10000);bsay(live().length+' record ka backup: Downloads folder check karein.');
+};
+$('rs').onclick=function(){$('rsf').click()};
+$('rsf').onchange=async function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  try{
+    var old=JSON.parse(await f.text()),n=0;
+    Object.keys(old).forEach(function(k){var r=old[k];if(!r||r.id!==k||!r.u)return;if(!data[k]||r.u>data[k].u){data[k]=r;n++}});
+    saveLocal();render();reset();ghLater();bsay(n+' record wapas aa gaye.');
+  }catch(e){bsay('Yeh sahi backup file nahi hai.',true)}
+};
 reset();render();route();ghSync();
 (async function(){
   var db=null,uid=null;
